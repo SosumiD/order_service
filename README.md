@@ -228,5 +228,3 @@ go run ./cmd/status
 set -a; source .env; set +a
 go run ./cmd/api
 ```
-
-При ручной остановке `go run` может обрабатывать сигналы через обёртку; для проверки exit code соберите бинарник (`go build -o bin/api ./cmd/api`) и запускайте его напрямую. На Windows используйте `.exe`.
