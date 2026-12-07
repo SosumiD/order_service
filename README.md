@@ -230,16 +230,3 @@ go run ./cmd/api
 ```
 
 При ручной остановке `go run` может обрабатывать сигналы через обёртку; для проверки exit code соберите бинарник (`go build -o bin/api ./cmd/api`) и запускайте его напрямую. На Windows используйте `.exe`.
-
-## Защита: порядок демонстрации
-
-1. Показать архитектуру, модели и `migrations/001_init.up.sql`.
-2. Выполнить `docker compose up --build --wait` и `docker compose ps`.
-3. Показать логи миграции, Swagger UI и JWT (401, 403, успешный токен).
-4. Создать заказ, показать список, заказ, переходы, историю и 409.
-5. Показать таблицы: `docker compose exec db psql -U orders -d orders -c 'SELECT * FROM orders;'` и `SELECT * FROM order_status_history;`.
-6. Показать `proto/status.proto` и `internal/transition/transition.go`, объяснить реальный вызов Check.
-7. Запустить все тесты с `TEST_DATABASE_URL`, coverage, race, vet и build, показать CI.
-8. Остановить API и gRPC через `docker compose stop api status`, показать лог graceful shutdown и `docker compose ps -a`.
-
-Дополнительные задания: JWT (выдача, проверка, две роли), Docker (три сервиса, volume, env, healthcheck, depends_on), gRPC (контракт, генерация, отдельный процесс, реальный вызов). Секреты и артефакты сборки не включаются в репозиторий.
