@@ -274,3 +274,30 @@ func TestRepositoryErrors(t *testing.T) {
 		t.Fatalf("list error: %v", err)
 	}
 }
+
+func TestRemoteChecker(t *testing.T) {
+	ctx := context.Background()
+	svc := service.NewOrderService(newFakeRepository())
+	value, err := svc.Create(ctx, order.CreateOrderInput{Items: []order.Item{{Name: "A", Quantity: 1, Price: 1}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	failure := errors.New("rpc error")
+	for _, tt := range []struct {
+		allowed            bool
+		failure, errorWant error
+	}{
+		{false, failure, failure}, {false, nil, order.ErrInvalidStatusTransition}, {true, nil, nil},
+	} {
+		svc.WithChecker(func(_ context.Context, from, to order.Status) (bool, error) {
+			if from != order.StatusNew || to != order.StatusProcessing {
+				t.Fatal("wrong arguments")
+			}
+			return tt.allowed, tt.failure
+		})
+		_, err = svc.UpdateStatus(ctx, value.ID, order.StatusProcessing)
+		if !errors.Is(err, tt.errorWant) {
+			t.Fatalf("got %v, want %v", err, tt.errorWant)
+		}
+	}
+}

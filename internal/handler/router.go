@@ -27,14 +27,28 @@ type Handler struct {
 }
 
 func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
+	return NewRouterWithAuth(service, logger, nil)
+}
+
+func NewRouterWithAuth(service OrderService, logger *slog.Logger, auth *Auth) http.Handler {
 	h := &Handler{service: service, logger: logger}
 	mux := http.NewServeMux()
+	protect := func(next http.HandlerFunc, write bool) http.HandlerFunc {
+		if auth == nil {
+			return next
+		}
+		return auth.protect(next, write)
+	}
+	if auth != nil {
+		mux.HandleFunc("POST /api/v1/auth/token", auth.token)
+		mux.HandleFunc("/api/v1/auth/token", methodNotAllowed("POST"))
+	}
 	mux.HandleFunc("GET /health", h.health)
-	mux.HandleFunc("POST /api/v1/orders", h.create)
-	mux.HandleFunc("GET /api/v1/orders", h.list)
-	mux.HandleFunc("GET /api/v1/orders/{id}", h.get)
-	mux.HandleFunc("PATCH /api/v1/orders/{id}/status", h.updateStatus)
-	mux.HandleFunc("GET /api/v1/orders/{id}/history", h.history)
+	mux.HandleFunc("POST /api/v1/orders", protect(h.create, true))
+	mux.HandleFunc("GET /api/v1/orders", protect(h.list, false))
+	mux.HandleFunc("GET /api/v1/orders/{id}", protect(h.get, false))
+	mux.HandleFunc("PATCH /api/v1/orders/{id}/status", protect(h.updateStatus, true))
+	mux.HandleFunc("GET /api/v1/orders/{id}/history", protect(h.history, false))
 	mux.HandleFunc("/health", methodNotAllowed("GET, HEAD"))
 	mux.HandleFunc("/api/v1/orders", methodNotAllowed("GET, HEAD, POST"))
 	mux.HandleFunc("/api/v1/orders/{id}", methodNotAllowed("GET, HEAD"))

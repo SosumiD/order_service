@@ -1,0 +1,13 @@
+syntax = "proto3";
+package orders.status.v1;
+option go_package = "example.com/order-service/proto;statuspb";
+message TransitionRequest {
+  string from = 1;
+  string to = 2;
+}
+message TransitionResponse {
+  bool allowed = 1;
+}
+service StatusService {
+  rpc Check(TransitionRequest) returns (TransitionResponse);
+}

@@ -19,6 +19,8 @@ async function start() {
     parent.append(node);
     return node;
   }
+  add(operations, 'label', 'JWT access_token (для заказов)');
+  const token = add(operations, 'input');
   for (const [path, methods] of Object.entries(spec.paths)) {
     for (const [method, operation] of Object.entries(methods)) {
       const panel = add(operations, 'details');
@@ -37,7 +39,7 @@ async function start() {
         add(panel, 'label', 'JSON');
         body = add(panel, 'textarea');
         body.rows = 5;
-        body.value = JSON.stringify(method === 'post' ? {items:[{name:'Keyboard',quantity:1,price:500000}]} : {status:'processing'}, null, 2);
+        body.value = JSON.stringify(path === '/api/v1/auth/token' ? {username:'writer',password:'writer_dev'} : method === 'post' ? {items:[{name:'Keyboard',quantity:1,price:500000}]} : {status:'processing'}, null, 2);
       }
       const button = add(panel, 'button', 'Execute');
       add(panel, 'p', 'Ответы: ' + Object.keys(operation.responses).join(', '));
@@ -45,11 +47,14 @@ async function start() {
       button.onclick = async () => {
         const url = path.replace(/\{([^}]+)\}/g, (_, key) => encodeURIComponent(inputs[key].value));
         const headers = {};
+        if (operation.security && token.value) headers.Authorization = 'Bearer ' + token.value;
         if (id.value) headers['X-Request-ID'] = id.value;
         if (body) headers['Content-Type'] = 'application/json';
         try {
           const response = await fetch(url, {method:method.toUpperCase(), headers, body:body?.value});
-          output.textContent = `${response.status} ${response.statusText}\nX-Request-ID: ${response.headers.get('X-Request-ID')}\n${await response.text()}`;
+          const text = await response.text();
+          if (path === '/api/v1/auth/token' && response.ok) token.value = JSON.parse(text).access_token;
+          output.textContent = `${response.status} ${response.statusText}\nX-Request-ID: ${response.headers.get('X-Request-ID')}\n${text}`;
         } catch (error) { output.textContent = String(error); }
       };
     }

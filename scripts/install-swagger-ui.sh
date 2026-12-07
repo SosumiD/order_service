@@ -2,11 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../docs/vendor"
 version=5.17.14
-base="https://raw.githubusercontent.com/swagger-api/swagger-ui/v${version}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for file in swagger-ui-bundle.js swagger-ui.css swagger-ui-bundle.js.LICENSE.txt; do
-  curl -fsSL "$base/dist/$file" -o "$tmp/$file"
+curl -fsSL --retry 3 "https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-${version}.tgz" -o "$tmp/swagger.tgz"
+tar -xzf "$tmp/swagger.tgz" -C "$tmp"
+cp "$tmp/package/swagger-ui-bundle.js" "$tmp/package/swagger-ui.css" "$tmp/package/LICENSE" .
+for file in NOTICE swagger-ui-bundle.js.LICENSE.txt; do
+  if [[ -f "$tmp/package/$file" ]]; then cp "$tmp/package/$file" .; fi
 done
-curl -fsSL "$base/LICENSE" -o "$tmp/LICENSE.swagger-ui"
-mv "$tmp"/* .

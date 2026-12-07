@@ -1,22 +1,18 @@
-.PHONY: run build test cover fmt vet check
-
+.PHONY: run test cover vet build check up down proto
 run:
 	go run ./cmd/api
-
-build:
-	go build ./...
-
+up:
+	docker compose up --build --wait
+down:
+	docker compose down
+proto:
+	bash scripts/generate-proto.sh
 test:
 	go test ./...
-
 cover:
-	go test ./... -coverprofile=coverage.out
-	go tool cover -func=coverage.out
-
-fmt:
-	gofmt -w .
-
+	go test ./internal/service/... -cover
 vet:
 	go vet ./...
-
-check: fmt vet test build
+build:
+	go build ./...
+check: test cover vet build

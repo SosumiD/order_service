@@ -11,13 +11,21 @@ import (
 	"example.com/order-service/internal/order"
 )
 
+type TransitionChecker func(context.Context, order.Status, order.Status) (bool, error)
+
 type OrderService struct {
+	checker    TransitionChecker
 	repository order.Repository
 	mu         sync.Mutex
 }
 
 func NewOrderService(repository order.Repository) *OrderService {
 	return &OrderService{repository: repository}
+}
+
+func (s *OrderService) WithChecker(checker TransitionChecker) *OrderService {
+	s.checker = checker
+	return s
 }
 
 func (s *OrderService) Create(ctx context.Context, input order.CreateOrderInput) (order.Order, error) {
@@ -67,8 +75,13 @@ func (s *OrderService) UpdateStatus(ctx context.Context, id int64, status order.
 		return order.Order{}, err
 	}
 
-	allowed := (value.Status == order.StatusNew && (status == order.StatusProcessing || status == order.StatusCancelled)) ||
-		(value.Status == order.StatusProcessing && (status == order.StatusCompleted || status == order.StatusCancelled))
+	allowed := order.CanTransition(value.Status, status)
+	if s.checker != nil {
+		allowed, err = s.checker(ctx, value.Status, status)
+		if err != nil {
+			return order.Order{}, err
+		}
+	}
 	if !allowed {
 		return order.Order{}, order.ErrInvalidStatusTransition
 	}

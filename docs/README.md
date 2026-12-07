@@ -1,9 +1,5 @@
-# Swagger / OpenAPI
+# OpenAPI
 
-Спецификация API: [openapi.json](openapi.json).
+OpenAPI 3.0.3: [openapi.json](openapi.json). После запуска API: `/swagger/` и `/swagger/openapi.json`. JWT bearer auth описана в спецификации. Выполните запрос выдачи токена, затем используйте Authorize.
 
-После `go run ./cmd/api` документация доступна по адресу `http://localhost:8080/swagger/`, а JSON OpenAPI — по адресу `http://localhost:8080/swagger/openapi.json`.
-
-Локальный интерфейс доступен без интернета. Для официального Swagger UI выполните из корня проекта `bash scripts/install-swagger-ui.sh` и пересоберите приложение. Скрипт загружает фиксированную версию 5.17.14 и лицензии. Загруженные файлы встраиваются в приложение; внешние CDN в браузере не используются.
-
-Спецификация поддерживается вручную. Тесты проверяют её доступность и контракт `/health`.
+Dockerfile устанавливает официальный Swagger UI 5.17.14 и встраивает его в бинарник. Для запуска Go напрямую выполните `bash scripts/install-swagger-ui.sh` перед сборкой. Если файлы не установлены, доступен локальный упрощённый интерфейс с полем JWT.

@@ -176,7 +176,7 @@ func TestSwagger(t *testing.T) {
 		OpenAPI string                     `json:"openapi"`
 		Paths   map[string]json.RawMessage `json:"paths"`
 	}
-	if err := json.Unmarshal(api.Body.Bytes(), &spec); err != nil || spec.OpenAPI == "" || len(spec.Paths) != 5 {
+	if err := json.Unmarshal(api.Body.Bytes(), &spec); err != nil || spec.OpenAPI == "" || len(spec.Paths) != 6 {
 		t.Fatalf("invalid OpenAPI schema: %+v, %v", spec, err)
 	}
 	redirect := request(router, "GET", "/swagger", "")

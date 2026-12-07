@@ -38,3 +38,8 @@ type CreateOrderInput struct {
 type UpdateStatusInput struct {
 	Status Status `json:"status"`
 }
+
+func CanTransition(from, to Status) bool {
+	return (from == StatusNew && (to == StatusProcessing || to == StatusCancelled)) ||
+		(from == StatusProcessing && (to == StatusCompleted || to == StatusCancelled))
+}
