@@ -35,6 +35,11 @@ func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
 	mux.HandleFunc("GET /api/v1/orders/{id}", h.get)
 	mux.HandleFunc("PATCH /api/v1/orders/{id}/status", h.updateStatus)
 	mux.HandleFunc("GET /api/v1/orders/{id}/history", h.history)
+	mux.HandleFunc("/health", methodNotAllowed("GET, HEAD"))
+	mux.HandleFunc("/api/v1/orders", methodNotAllowed("GET, HEAD, POST"))
+	mux.HandleFunc("/api/v1/orders/{id}", methodNotAllowed("GET, HEAD"))
+	mux.HandleFunc("/api/v1/orders/{id}/status", methodNotAllowed("PATCH"))
+	mux.HandleFunc("/api/v1/orders/{id}/history", methodNotAllowed("GET, HEAD"))
 	mux.Handle("GET /swagger/", http.StripPrefix("/swagger/", http.FileServer(http.FS(docs.Files))))
 	mux.HandleFunc("GET /swagger", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/swagger/", http.StatusMovedPermanently)
@@ -161,4 +166,11 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(value)
+}
+
+func methodNotAllowed(allow string) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Allow", allow)
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed", Code: "METHOD_NOT_ALLOWED"})
+	}
 }

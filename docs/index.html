@@ -1,18 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Orders API — Swagger UI</title>
+  <title>Orders API — OpenAPI</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="local.css">
 </head>
 <body>
-  <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-  <script>
-    window.onload = function () {
-      SwaggerUIBundle({url: "/swagger/openapi.json", dom_id: "#swagger-ui"});
-    };
-  </script>
+  <main id="swagger-ui"><h1>Orders API</h1><p>Локальный OpenAPI-интерфейс. <a href="openapi.json">JSON-спецификация</a></p><div id="operations"></div></main>
+  <script src="local.js"></script>
 </body>
 </html>

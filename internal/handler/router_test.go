@@ -163,8 +163,12 @@ func TestAPIEndStates(t *testing.T) {
 func TestSwagger(t *testing.T) {
 	router := testRouter()
 	ui := request(router, "GET", "/swagger/", "")
-	if ui.Code != http.StatusOK || !strings.Contains(ui.Body.String(), "SwaggerUIBundle") {
+	if ui.Code != http.StatusOK || !strings.Contains(ui.Body.String(), "local.js") {
 		t.Fatalf("Swagger UI not available: %d %s", ui.Code, ui.Body.String())
+	}
+	js := request(router, "GET", "/swagger/local.js", "")
+	if js.Code != 200 || !strings.Contains(js.Body.String(), "SwaggerUIBundle") {
+		t.Fatal("local UI script unavailable")
 	}
 	api := request(router, "GET", "/swagger/openapi.json", "")
 	expectStatus(t, api, http.StatusOK)
@@ -236,5 +240,60 @@ func TestMiddleware(t *testing.T) {
 				t.Fatalf("missing log fields: %+v", record)
 			}
 		}
+	}
+}
+
+func TestMethodNotAllowed(t *testing.T) {
+	router := testRouter()
+	for _, tt := range []struct{ path, allow string }{
+		{"/health", "GET, HEAD"},
+		{"/api/v1/orders", "GET, HEAD, POST"},
+		{"/api/v1/orders/1", "GET, HEAD"},
+		{"/api/v1/orders/1/status", "PATCH"},
+		{"/api/v1/orders/1/history", "GET, HEAD"},
+	} {
+		t.Run(tt.path, func(t *testing.T) {
+			response := request(router, "DELETE", tt.path, "")
+			expectStatus(t, response, 405)
+			if response.Header().Get("Allow") != tt.allow || !strings.Contains(response.Body.String(), "METHOD_NOT_ALLOWED") {
+				t.Fatalf("wrong 405: %v %s", response.Header(), response.Body.String())
+			}
+		})
+	}
+}
+
+func TestRequestID(t *testing.T) {
+	var logs bytes.Buffer
+	router := NewRouter(service.NewOrderService(memory.NewOrderRepository()), slog.New(slog.NewJSONHandler(&logs, nil)))
+	req := httptest.NewRequest("GET", "/health", nil)
+	req.Header.Set("X-Request-ID", "client-123")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, req)
+	if response.Header().Get("X-Request-ID") != "client-123" || !strings.Contains(logs.String(), `"request_id":"client-123"`) {
+		t.Fatal("client ID not propagated")
+	}
+	a := request(router, "GET", "/health", "").Header().Get("X-Request-ID")
+	b := request(router, "GET", "/health", "").Header().Get("X-Request-ID")
+	if a == "" || b == "" || a == b {
+		t.Fatal("generated IDs missing or duplicated")
+	}
+}
+
+func TestHealthContract(t *testing.T) {
+	router := testRouter()
+	var spec struct {
+		Paths map[string]map[string]struct{ Responses map[string]json.RawMessage }
+	}
+	if err := json.Unmarshal(request(router, "GET", "/swagger/openapi.json", "").Body.Bytes(), &spec); err != nil {
+		t.Fatal(err)
+	}
+	responses := spec.Paths["/health"]["get"].Responses
+	for _, code := range []string{"200", "405"} {
+		if responses[code] == nil {
+			t.Fatalf("missing response %s", code)
+		}
+	}
+	if responses["500"] != nil {
+		t.Fatal("unexpected health 500")
 	}
 }

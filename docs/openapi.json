@@ -37,19 +37,23 @@
                   "$ref": "#/components/schemas/Health"
                 }
               }
-            }
-          },
-          "500": {
-            "description": "Внутренняя ошибка сервера",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/APIError"
-                }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "description": "GET и HEAD поддерживаются. Для остальных методов возвращается 405."
       }
     },
     "/api/v1/orders": {
@@ -78,6 +82,11 @@
                   "$ref": "#/components/schemas/Order"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "400": {
@@ -87,6 +96,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/APIError"
                 }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
           },
@@ -98,9 +112,22 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -120,6 +147,11 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "500": {
@@ -130,9 +162,22 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ]
       }
     },
     "/api/v1/orders/{id}": {
@@ -153,6 +198,9 @@
               "format": "int64",
               "minimum": 1
             }
+          },
+          {
+            "$ref": "#/components/parameters/RequestID"
           }
         ],
         "responses": {
@@ -164,6 +212,11 @@
                   "$ref": "#/components/schemas/Order"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "400": {
@@ -173,6 +226,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/APIError"
                 }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
           },
@@ -184,6 +242,11 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "500": {
@@ -194,7 +257,15 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
         }
       }
@@ -218,6 +289,9 @@
               "format": "int64",
               "minimum": 1
             }
+          },
+          {
+            "$ref": "#/components/parameters/RequestID"
           }
         ],
         "requestBody": {
@@ -239,6 +313,11 @@
                   "$ref": "#/components/schemas/Order"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "400": {
@@ -248,6 +327,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/APIError"
                 }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
           },
@@ -259,6 +343,11 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "409": {
@@ -268,6 +357,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/APIError"
                 }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
           },
@@ -279,7 +373,15 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
         }
       }
@@ -302,6 +404,9 @@
               "format": "int64",
               "minimum": 1
             }
+          },
+          {
+            "$ref": "#/components/parameters/RequestID"
           }
         ],
         "responses": {
@@ -316,6 +421,11 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "400": {
@@ -325,6 +435,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/APIError"
                 }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
               }
             }
           },
@@ -336,6 +451,11 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
           "500": {
@@ -346,7 +466,15 @@
                   "$ref": "#/components/schemas/APIError"
                 }
               }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
         }
       }
@@ -492,6 +620,51 @@
           "code": {
             "type": "string",
             "example": "INVALID_STATUS_TRANSITION"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "RequestID": {
+        "name": "X-Request-ID",
+        "in": "header",
+        "required": false,
+        "description": "Идентификатор клиента; если отсутствует, сервер создаёт новый.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "headers": {
+      "RequestID": {
+        "description": "Идентификатор запроса",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "MethodNotAllowed": {
+        "description": "Метод не поддерживается для этого пути. Ответ на запрос с неподдерживаемым HTTP-методом.",
+        "headers": {
+          "Allow": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "X-Request-ID": {
+            "$ref": "#/components/headers/RequestID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/APIError"
+            },
+            "example": {
+              "error": "method not allowed",
+              "code": "METHOD_NOT_ALLOWED"
+            }
           }
         }
       }
